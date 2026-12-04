@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الحظ العربية الكلاسيكية أونلاين (6 لاعبين)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .luxury-wood {
+            background: linear-gradient(145deg, #2d1b10 0%, #1a0f09 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+        .gold-text {
+            background: linear-gradient(to bottom, #fde68a 0%, #d4af37 55%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            border: 1px solid #fde68a;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.4);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .gold-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.6);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .gold-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* 11x11 Classic Monopoly Grid Board */
+        .board-wrapper {
+            width: min(94vw, 88vh, 800px);
+            height: min(94vw, 88vh, 800px);
+            aspect-ratio: 1 / 1;
+            display: grid;
+            grid-template-columns: 1.45fr repeat(9, 1fr) 1.45fr;
+            grid-template-rows: 1.45fr repeat(9, 1fr) 1.45fr;
+            background: #e6f2e6;
+            border: 6px solid #78350f;
+            outline: 3px solid #d4af37;
+            border-radius: 14px;
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+
+        .board-center {
+            grid-column: 2 / 11;
+            grid-row: 2 / 11;
+            background: radial-gradient(circle at center, #14532d 0%, #052e16 100%);
+            border: 2px solid #d4af37;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(8px, 1.5vw, 18px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile {
+            border: 1px solid #1e293b;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #0f172a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .tile:hover {
+            z-index: 25;
+            box-shadow: 0 0 0 2px #d4af37, 0 8px 18px rgba(0,0,0,0.4);
+        }
+        .tile.mortgaged {
+            filter: grayscale(0.85) brightness(0.8);
+        }
+        .tile.mortgaged::after {
+            content: "مرهون";
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            color: #fca5a5;
+            font-weight: 900;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-25deg);
+            pointer-events: none;
+        }
+
+        /* Color Bars based on Board Side */
+        .tile-bottom .color-bar { width: 100%; height: 22%; border-bottom: 1.5px solid #0f172a; }
+        .tile-top .color-bar { width: 100%; height: 22%; border-top: 1.5px solid #0f172a; order: 3; }
+        .tile-left { flex-direction: row; }
+        .tile-left .color-bar { height: 100%; width: 22%; border-left: 1.5px solid #0f172a; order: 3; }
+        .tile-right { flex-direction: row; }
+        .tile-right .color-bar { height: 100%; width: 22%; border-right: 1.5px solid #0f172a; order: 1; }
+
+        .tile-name {
+            font-size: clamp(7px, 0.9vw, 10.5px);
+            font-weight: 800;
+            line-height: 1.12;
+            padding: 1px 2px;
+            word-break: break-word;
+        }
+        .tile-price {
+            font-size: clamp(6.5px, 0.8vw, 9.5px);
+            font-weight: 700;
+            color: #334155;
+            padding-bottom: 1px;
+        }
+        .corner-tile {
+            background: radial-gradient(circle, #fef3c7 0%, #fde68a 100%);
+            justify-content: center;
+            padding: 4px;
+        }
+
+        /* Owner Marker Dot */
+        .owner-strip {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            border: 1.5px solid #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+            z-index: 6;
+        }
+
+        /* Houses & Hotels */
+        .buildings-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            width: 100%;
+            height: 100%;
+            flex-wrap: wrap;
+        }
+        .house-icon {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border: 1px solid #052e16;
+            border-radius: 1px;
+        }
+        .hotel-icon {
+            width: 12px;
+            height: 8px;
+            background: #ef4444;
+            border: 1px solid #fef08a;
+            border-radius: 2px;
+        }
+
+        /* 6 Player Metallic/Luxury Tokens */
+        .player-token {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 2px solid #fef08a;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.75), inset 0 2px 4px rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            z-index: 30;
+            transition: left 0.16s ease-out, top 0.16s ease-out, transform 0.16s;
+            pointer-events: none;
+        }
+        .player-token.hopping {
+            transform: translateY(-10px) scale(1.22);
+        }
+
+        /* 3D Dice Styling */
+        .dice-scene {
+            width: 52px;
+            height: 52px;
+            perspective: 400px;
+        }
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.1);
+        }
+        .dice-cube.rolling {
+            animation: spinDice 0.45s linear infinite;
+        }
+        @keyframes spinDice {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+        }
+        .dice-face {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 6px;
+            place-items: center;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.15);
+        }
+        .pip {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0f172a;
+        }
+        .pip.red {
+            background: #dc2626;
+            width: 10px;
+            height: 10px;
+        }
+        .face-1 { transform: rotateY(0deg) translateZ(26px); }
+        .face-2 { transform: rotateY(90deg) translateZ(26px); }
+        .face-3 { transform: rotateX(90deg) translateZ(26px); }
+        .face-4 { transform: rotateX(-90deg) translateZ(26px); }
+        .face-5 { transform: rotateY(-90deg) translateZ(26px); }
+        .face-6 { transform: rotateY(180deg) translateZ(26px); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 999px; }
+    </style>
+</head>
+<body class="flex flex-col lg:flex-row items-center justify-center p-2 sm:p-3 gap-3">
+
+    <!-- ==================== SETUP & ONLINE MULTIPLAYER MODAL ==================== -->
+    <div id="setup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/92 backdrop-blur-md overflow-y-auto">
+        <div class="luxury-wood rounded-3xl p-5 sm:p-7 w-full max-w-2xl text-center relative my-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-2">
+                <span>🌐</span> أونلاين متعددة اللاعبين (حتى 6 لاعبين) 👑
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black gold-text mb-1" style="font-family: 'Amiri', serif;">
+                بنك الحظ العربية
+            </h1>
+            <p class="text-amber-100/80 text-xs sm:text-sm mb-4">
+                العب أونلاين مع أصدقائك حتى 6 لاعبين في نفس الغرفة، أو ابدأ اللعب الفوري ضد الكمبيوتر!
+            </p>
+
+            <!-- Mode Tabs -->
+            <div class="grid grid-cols-2 gap-2 max-w-md mx-auto mb-5 bg-slate-950/70 p-1.5 rounded-2xl border border-amber-500/30">
+                <button type="button" id="tab-local" class="py-2 rounded-xl bg-amber-600 text-white font-black text-xs sm:text-sm transition-all">
+                    🖥️ لعب فوري (2 إلى 6 لاعبين)
+                </button>
+                <button type="button" id="tab-online" class="py-2 rounded-xl text-amber-200/80 hover:text-white font-bold text-xs sm:text-sm transition-all">
+                    🌐 لعب جماعي أونلاين (غرف)
+                </button>
+            </div>
+
+            <!-- LOCAL / AI SECTION (Default visible for instant play) -->
+            <div id="local-setup-box">
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-amber-300 mb-2">اختر عدد اللاعبين (من 2 إلى 6):</label>
+                    <div class="grid grid-cols-5 gap-2 max-w-lg mx-auto">
+                        <button type="button" data-count="2" class="count-btn py-2 rounded-xl bg-slate-900/80 text-slate-300 font-bold border border-amber-500/30 text-xs">2 لاعبين</button>
+                        <button type="button" data-count="3" class="count-btn py-2 rounded-xl bg-slate-900/80 text-slate-300 font-bold border border-amber-500/30 text-xs">3 لاعبين</button>
+                        <button type="button" data-count="4" class="count-btn py-2 rounded-xl bg-amber-600 text-white font-black border-2 border-amber-300 text-xs">4 لاعبين</button>
+                        <button type="button" data-count="5" class="count-btn py-2 rounded-xl bg-slate-900/80 text-slate-300 font-bold border border-amber-500/30 text-xs">5 لاعبين</button>
+                        <button type="button" data-count="6" class="count-btn py-2 rounded-xl bg-slate-900/80 text-slate-300 font-bold border border-amber-500/30 text-xs">6 لاعبين</button>
+                    </div>
+                </div>
+
+                <div id="players-setup-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-5 text-right max-h-60 overflow-y-auto pr-1">
+                    <!-- Dynamically filled -->
+                </div>
+
+                <button id="btn-start-game" class="gold-btn w-full py-3.5 rounded-2xl text-white font-black text-lg tracking-wide">
+                    🎲 ابدأ المباراة الآن
+                </button>
+            </div>
+
+            <!-- ONLINE MULTIPLAYER SECTION -->
+            <div id="online-setup-box" class="hidden space-y-4 text-right">
+                <div class="bg-slate-900/85 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-300 mb-1">اسمك في الغرفة:</label>
+                            <input id="online-player-name" type="text" maxlength="14" value="المستثمر العربي"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-300 mb-1">اختر قطعتك المميزة:</label>
+                            <select id="online-token-select" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none">
+                                <option value="0">🚗 السيارة الذهبية</option>
+                                <option value="1">👑 التاج الملكي</option>
+                                <option value="2">🚢 السفينة</option>
+                                <option value="3">✈️ الطائرة</option>
+                                <option value="4">🐎 الحصان</option>
+                                <option value="5">🏰 القصر</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <button id="btn-create-online-room" class="gold-btn py-3 px-4 rounded-xl text-white font-black text-sm flex items-center justify-center gap-2">
+                            <span>➕</span> إنشاء غرفة جديدة (6 مقاعد)
+                        </button>
+                        <button id="btn-join-public-room" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300/40 text-white font-black text-sm flex items-center justify-center gap-2 transition-all">
+                            <span>⚡</span> دخول سريع لغرفة عامة
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-2 border-t border-amber-500/20">
+                        <input id="online-room-code-input" type="text" maxlength="6" placeholder="أدخل كود الغرفة (مثال: A7B9K2)"
+                            class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-center font-mono uppercase text-sm text-amber-300 font-black outline-none">
+                        <button id="btn-join-code-room" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm transition-all">
+                            انضمام بالكود
+                        </button>
+                    </div>
+                </div>
+                <div id="online-status-msg" class="hidden text-center text-xs font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 rounded-xl py-2 px-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ONLINE LOBBY WAITING ROOM (6 SEATS) ==================== -->
+    <div id="lobby-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md">
+        <div class="luxury-wood rounded-3xl p-6 sm:p-7 w-full max-w-2xl text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-2">
+                غرفة انتظار أونلاين متصلة لحظياً 🟢
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black gold-text mb-1">صالة كبار المستثمرين (6 مقاعد)</h2>
+            <p class="text-xs text-amber-100/80 mb-4">شارك كود الغرفة مع أصدقائك لينضم حتى 6 لاعبين، أو ابدأ وسيتم ملء المقاعد الفارغة ببوتات ذكية</p>
+
+            <div class="bg-slate-950/90 border-2 border-amber-400/50 rounded-2xl p-3 mb-5 flex items-center justify-between max-w-md mx-auto">
+                <span class="text-xs text-amber-300 font-bold">كود الغرفة:</span>
+                <span id="lobby-code-display" class="font-mono text-2xl font-black tracking-widest text-white">------</span>
+                <button id="btn-copy-room-code" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-black text-white">
+                    نسخ الكود 📋
+                </button>
+            </div>
+
+            <div id="lobby-seats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5 text-right">
+                <!-- 6 Seats rendered dynamically -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/70 p-3 rounded-2xl border border-amber-500/20">
+                <label class="flex items-center gap-2 text-xs text-amber-200 font-bold cursor-pointer">
+                    <input id="chk-fill-bots" type="checkbox" checked class="w-4 h-4 accent-amber-500">
+                    إكمال المقاعد الفارغة حتى 6 لاعبين ببوتات AI
+                </label>
+
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button id="btn-leave-online-lobby" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+                        مغادرة
+                    </button>
+                    <button id="btn-host-start-online" class="gold-btn flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-white font-black text-sm">
+                        🚀 ابدأ المباراة الآن
+                    </button>
+                </div>
+            </div>
+            <div id="waiting-host-note" class="hidden mt-3 text-xs text-amber-300 font-bold animate-pulse">
+                في انتظار مؤسس الغرفة لبدء المباراة...
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEFT PANEL: 6 PLAYERS & CONTROLS ==================== -->
+    <aside class="w-full lg:w-80 xl:w-96 flex flex-col gap-2.5 order-2 lg:order-1">
+        <!-- Room Banner if Online -->
+        <div id="online-room-bar" class="hidden luxury-wood rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
+            <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> غرفة أونلاين:
+                <strong id="hud-room-id" class="font-mono text-amber-300 tracking-wider">------</strong>
+            </span>
+            <span id="hud-my-identity" class="text-amber-200 font-bold">---</span>
+        </div>
+
+        <!-- Players Scoreboard Cards (Up to 6) -->
+        <div id="players-panel" class="grid grid-cols-2 lg:grid-cols-1 gap-2 max-h-56 lg:max-h-72 overflow-y-auto pr-0.5">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Action Controls Box -->
+        <div class="luxury-wood rounded-2xl p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between border-b border-amber-500/25 pb-1.5">
+                <span class="text-xs text-amber-300 font-bold">دور اللاعب الحالي:</span>
+                <span id="current-turn-badge" class="px-3 py-0.5 rounded-full text-xs font-black bg-amber-500 text-slate-950">---</span>
+            </div>
+
+            <!-- Jail Extra Options -->
+            <div id="jail-controls" class="hidden grid grid-cols-2 gap-2 bg-rose-950/60 border border-rose-500/40 p-2 rounded-xl">
+                <button id="btn-pay-bail" class="py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold text-[11px]">
+                    💸 دفع كفالة (50 ج.م)
+                </button>
+                <button id="btn-use-jail-card" class="hidden py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">
+                    🎫 استخدام بطاقة عفو
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-roll" class="gold-btn col-span-2 py-2.5 rounded-xl text-white font-black text-base flex items-center justify-center gap-2">
+                    <span>🎲</span> ارمِ النرد
+                </button>
+                <button id="btn-buy" disabled class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-xs transition-all">
+                    🏠 شراء العقار
+                </button>
+                <button id="btn-manage" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold text-xs transition-all">
+                    🏗️ إدارة الأملاك
+                </button>
+                <button id="btn-trade" class="py-2 px-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 disabled:opacity-40 text-white font-bold text-xs transition-all">
+                    🤝 صفقة / مقايضة
+                </button>
+                <button id="btn-end-turn" disabled class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-amber-500/30 text-amber-200 font-bold text-xs transition-all">
+                    إنهاء الدور ⏭️
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Game Log & Room Chat -->
+        <div class="luxury-wood rounded-2xl p-3 flex flex-col h-44">
+            <div class="flex items-center justify-between border-b border-amber-500/20 pb-1.5 mb-2">
+                <div class="flex gap-3">
+                    <button id="log-tab-events" class="text-xs font-black text-amber-300 border-b-2 border-amber-400 pb-0.5">📜 سجل البنك</button>
+                    <button id="log-tab-chat" class="text-xs font-bold text-slate-400 hover:text-amber-200 pb-0.5">💬 الدردشة الفورية</button>
+                </div>
+                <button id="btn-new-match-small" class="text-[11px] text-slate-300 hover:text-amber-300 underline">خروج</button>
+            </div>
+
+            <div id="game-log" class="flex-1 overflow-y-auto space-y-1 text-xs text-slate-200 pr-1">
+                <div class="text-amber-200/80">مرحباً بكم في بنك الحظ العربية!</div>
+            </div>
+
+            <div id="chat-box-container" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div id="chat-messages" class="flex-1 overflow-y-auto space-y-1 text-xs pr-1 mb-1.5"></div>
+                <form id="chat-form" class="flex gap-1.5">
+                    <input id="chat-input" type="text" maxlength="80" placeholder="اكتب رسالة للاعبين..."
+                        class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white outline-none focus:border-amber-400">
+                    <button type="submit" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">إرسال</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== CENTER: 40-TILE CLASSIC BOARD ==================== -->
+    <main class="order-1 lg:order-2 flex items-center justify-center">
+        <div id="monopoly-board" class="board-wrapper">
+            <!-- 40 Tiles will be injected here -->
+            <div id="tokens-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+
+            <!-- Center Luxury Felt Area -->
+            <div class="board-center">
+                <!-- Top Chance / Community Chest Deck Visuals -->
+                <div class="w-full flex justify-between items-start px-2">
+                    <div id="deck-chest" class="w-20 sm:w-28 h-14 sm:h-16 rounded-xl bg-gradient-to-br from-sky-500 to-blue-800 border-2 border-amber-300 shadow-lg flex flex-col items-center justify-center transform -rotate-12 cursor-pointer hover:scale-105 transition-transform" title="صندوق المجتمع">
+                        <span class="text-lg sm:text-2xl">📦</span>
+                        <span class="text-[9px] sm:text-[11px] font-black text-white">صندوق المجتمع</span>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="px-4 py-1.5 rounded-xl bg-red-700 border-2 border-amber-300 shadow-xl transform -rotate-3">
+                            <h2 class="text-xl sm:text-3xl font-black text-white tracking-wide" style="font-family: 'Amiri', serif;">بنك الحظ</h2>
+                        </div>
+                        <div class="text-[10px] text-amber-200/80 font-bold mt-1">انقر على أي مدينة لعرض الصك</div>
+                    </div>
+
+                    <div id="deck-chance" class="w-20 sm:w-28 h-14 sm:h-16 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 border-2 border-amber-200 shadow-lg flex flex-col items-center justify-center transform rotate-12 cursor-pointer hover:scale-105 transition-transform" title="بطاقات الحظ">
+                        <span class="text-lg sm:text-2xl">❓</span>
+                        <span class="text-[9px] sm:text-[11px] font-black text-white">الحظ</span>
+                    </div>
+                </div>
+
+                <!-- 3D Dice Arena & Status Banner -->
+                <div class="flex flex-col items-center gap-3 my-auto z-10">
+                    <div class="flex items-center gap-5">
+                        <!-- Die 1 -->
+                        <div class="dice-scene">
+                            <div id="die-1" class="dice-cube">
+                                <div class="dice-face face-1"><span></span><span></span><span></span><span></span><span class="pip red"></span><span></span><span></span><span></span><span></span></div>
+                                <div class="dice-face face-2"><span class="pip"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-3"><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-4"><span class="pip"></span><span></span><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-5"><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-6"><span class="pip"></span><span></span><span class="pip"></span><span class="pip"></span><span></span><span class="pip"></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                            </div>
+                        </div>
+                        <!-- Die 2 -->
+                        <div class="dice-scene">
+                            <div id="die-2" class="dice-cube">
+                                <div class="dice-face face-1"><span></span><span></span><span></span><span></span><span class="pip red"></span><span></span><span></span><span></span><span></span></div>
+                                <div class="dice-face face-2"><span class="pip"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-3"><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-4"><span class="pip"></span><span></span><span class="pip"></span><span></span><span></span><span></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-5"><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                                <div class="dice-face face-6"><span class="pip"></span><span></span><span class="pip"></span><span class="pip"></span><span></span><span class="pip"></span><span class="pip"></span><span></span><span class="pip"></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="center-banner" class="px-4 py-1.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-bold text-center max-w-xs shadow-lg">
+                        جاهز لبدء اللعب
+                    </div>
+                </div>
+
+                <!-- Bottom Info Strip -->
+                <div class="text-[10px] sm:text-xs text-amber-200/75 font-bold">
+                    المرور بنقطة الانطلاق يمنحك +200 ج.م 💰
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL: PROPERTY TITLE DEED (صك الملكية) ==================== -->
+    <div id="deed-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-100 text-slate-900 rounded-3xl overflow-hidden w-full max-w-xs border-4 border-amber-400 shadow-2xl">
+            <div id="deed-header" class="p-4 text-center text-white font-black text-xl border-b-2 border-slate-900">
+                <div class="text-[10px] uppercase tracking-widest opacity-85 mb-0.5">صك ملكية رسمي</div>
+                <div id="deed-title">القاهرة</div>
+            </div>
+            <div id="deed-body" class="p-4 space-y-1.5 text-xs">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-3 bg-slate-200 text-center">
+                <button id="btn-close-deed" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                    إغلاق الصك
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CHANCE / COMMUNITY CARD ==================== -->
+    <div id="card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div id="card-box" class="rounded-3xl p-6 w-full max-w-sm text-center border-4 border-amber-200 shadow-2xl bg-gradient-to-br from-amber-600 to-orange-800">
+            <div id="card-icon" class="text-5xl mb-2">❓</div>
+            <h3 id="card-type-title" class="text-xl font-black text-white mb-2">بطاقة الحظ</h3>
+            <p id="card-text" class="text-sm font-bold text-amber-50 leading-relaxed mb-5 bg-black/25 p-3 rounded-2xl">
+                نص البطاقة هنا
+            </p>
+            <button id="btn-accept-card" class="w-full py-2.5 rounded-xl bg-white text-slate-900 hover:bg-amber-100 font-black text-sm shadow-lg">
+                متابعة ✓
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PROPERTY MANAGEMENT (إدارة الأملاك والبناء) ==================== -->
+    <div id="manage-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="luxury-wood rounded-3xl p-5 sm:p-6 w-full max-w-xl text-right max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-3">
+                <h3 class="text-lg font-black text-amber-300">🏗️ إدارة أملاكك (البناء والرهن)</h3>
+                <button id="btn-close-manage" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ إغلاق</button>
+            </div>
+            <div id="manage-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TRADE / DEAL OFFER (صفقة ومقايضة) ==================== -->
+    <div id="trade-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="luxury-wood rounded-3xl p-6 w-full max-w-lg text-right">
+            <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-4">
+                <h3 class="text-lg font-black text-amber-300">🤝 عرض شراء عقار من لاعب آخر</h3>
+                <button id="btn-close-trade" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ إغلاق</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-amber-200 mb-1">اختر اللاعب المستهدف:</label>
+                    <select id="trade-target-player" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white font-bold"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-200 mb-1">اختر العقار المطلوب شراؤه:</label>
+                    <select id="trade-target-prop" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white font-bold"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-200 mb-1">المبلغ المعروض (ج.م):</label>
+                    <input id="trade-offer-amount" type="number" min="10" step="10" value="300"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-black text-sm">
+                </div>
+                <button id="btn-submit-trade" class="gold-btn w-full py-3 rounded-xl text-white font-black text-sm mt-2">
+                    إرسال العرض وتنفيذ الصفقة 🤝
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: WINNER ANNOUNCEMENT ==================== -->
+    <div id="winner-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+        <div class="luxury-wood rounded-3xl p-8 w-full max-w-md text-center">
+            <div class="text-6xl mb-3">👑</div>
+            <h2 class="text-3xl font-black gold-text mb-2">مبروك الفوز!</h2>
+            <p id="winner-name-text" class="text-xl font-bold text-white mb-2">اللاعب الفائز</p>
+            <p class="text-xs text-amber-200/80 mb-6">لقد سيطرت على السوق بالكامل وأفلست جميع منافسيك!</p>
+            <button id="btn-restart-winner" class="gold-btn w-full py-3.5 rounded-2xl text-white font-black text-lg">
+                لعب جولة جديدة 🔄
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, getDocs, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 0. FIREBASE ONLINE MULTIPLAYER INITIALIZATION
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let myUid = 'local-' + Math.random().toString(36).substring(2, 9);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bank-al-haz-online-6p';
+
+        let isOnlineMode = false;
+        let currentRoomCode = null;
+        let isRoomHost = false;
+        let roomUnsubscribe = null;
+        let lastSyncedVersion = 0;
+
+        async function initOnlineServices() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    if (auth.currentUser) {
+                        myUid = auth.currentUser.uid;
+                    }
+                }
+            } catch (e) {
+                console.warn("Online backend unavailable, local mode ready:", e);
+            }
+        }
+        initOnlineServices();
+
+        // ==========================================
+        // 1. WEB AUDIO SYNTHESIZER (Dice, Coins, Steps, Cards)
+        // ==========================================
+        class BankAudio {
+            constructor() { this.ctx = null; }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playDice() {
+                this.init(); if (!this.ctx) return;
+                for (let i = 0; i < 5; i++) {
+                    const now = this.ctx.currentTime + i * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280 + Math.random() * 240, now);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(now); osc.stop(now + 0.07);
+                }
+            }
+            playStep() {
+                this.init(); if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.07);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.08);
+            }
+            playCash(positive = true) {
+                this.init(); if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const freqs = positive ? [587.33, 880, 1174.66] : [330, 246.94];
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.07);
+                    gain.gain.setValueAtTime(0.16, now + idx * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.26);
+                });
+            }
+            playCard() {
+                this.init(); if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(350, now);
+                osc.frequency.exponentialRampToValueAtTime(700, now + 0.18);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.19);
+            }
+        }
+        const sfx = new BankAudio();
+
+        // ==========================================
+        // 2. CLASSIC 40-TILE ARABIC MONOPOLY BOARD DATA
+        // ==========================================
+        const GROUP_COLORS = {
+            brown: '#78350f',
+            lightblue: '#38bdf8',
+            pink: '#ec4899',
+            orange: '#f97316',
+            red: '#dc2626',
+            yellow: '#eab308',
+            green: '#16a34a',
+            darkblue: '#1d4ed8',
+            station: '#334155',
+            utility: '#0d9488'
+        };
+
+        const BOARD_TILES = [
+            { id: 0, name: 'انطلق ➔', type: 'go', sub: 'استلم 200 ج.م' },
+            { id: 1, name: 'تونس', type: 'property', group: 'brown', price: 60, rent: [2, 10, 30, 90, 160, 250], houseCost: 50 },
+            { id: 2, name: 'صندوق المجتمع', type: 'chest', icon: '📦' },
+            { id: 3, name: 'مسقط', type: 'property', group: 'brown', price: 60, rent: [4, 20, 60, 180, 320, 450], houseCost: 50 },
+            { id: 4, name: 'ضريبة الدخل', type: 'tax', amount: 200, icon: '💸' },
+            { id: 5, name: 'مطار القاهرة', type: 'station', group: 'station', price: 200, icon: '✈️' },
+            { id: 6, name: 'الأقصر', type: 'property', group: 'lightblue', price: 100, rent: [6, 30, 90, 270, 400, 550], houseCost: 50 },
+            { id: 7, name: 'الحظ', type: 'chance', icon: '❓' },
+            { id: 8, name: 'أسوان', type: 'property', group: 'lightblue', price: 100, rent: [6, 30, 90, 270, 400, 550], houseCost: 50 },
+            { id: 9, name: 'الغردقة', type: 'property', group: 'lightblue', price: 120, rent: [8, 40, 100, 300, 450, 600], houseCost: 50 },
+            { id: 10, name: 'السجن / زيارة', type: 'jail', icon: '⛓️' },
+            { id: 11, name: 'عمّان', type: 'property', group: 'pink', price: 140, rent: [10, 50, 150, 450, 625, 750], houseCost: 100 },
+            { id: 12, name: 'شركة الكهرباء', type: 'utility', group: 'utility', price: 150, icon: '⚡' },
+            { id: 13, name: 'بيروت', type: 'property', group: 'pink', price: 140, rent: [10, 50, 150, 450, 625, 750], houseCost: 100 },
+            { id: 14, name: 'الدار البيضاء', type: 'property', group: 'pink', price: 160, rent: [12, 60, 180, 500, 700, 900], houseCost: 100 },
+            { id: 15, name: 'مطار الملك عبدالعزيز', type: 'station', group: 'station', price: 200, icon: '✈️' },
+            { id: 16, name: 'الإسكندرية', type: 'property', group: 'orange', price: 180, rent: [14, 70, 200, 550, 750, 950], houseCost: 100 },
+            { id: 17, name: 'صندوق المجتمع', type: 'chest', icon: '📦' },
+            { id: 18, name: 'شرم الشيخ', type: 'property', group: 'orange', price: 180, rent: [14, 70, 200, 550, 750, 950], houseCost: 100 },
+            { id: 19, name: 'القاهرة', type: 'property', group: 'orange', price: 200, rent: [16, 80, 220, 600, 800, 1000], houseCost: 100 },
+            { id: 20, name: 'استراحة مجانية', type: 'parking', icon: '🅿️' },
+            { id: 21, name: 'المنامة', type: 'property', group: 'red', price: 220, rent: [18, 90, 250, 700, 875, 1050], houseCost: 150 },
+            { id: 22, name: 'الحظ', type: 'chance', icon: '❓' },
+            { id: 23, name: 'الكويت', type: 'property', group: 'red', price: 220, rent: [18, 90, 250, 700, 875, 1050], houseCost: 150 },
+            { id: 24, name: 'الدوحة', type: 'property', group: 'red', price: 240, rent: [20, 100, 300, 750, 925, 1100], houseCost: 150 },
+            { id: 25, name: 'مطار حمد الدولي', type: 'station', group: 'station', price: 200, icon: '✈️' },
+            { id: 26, name: 'جدة', type: 'property', group: 'yellow', price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150 },
+            { id: 27, name: 'الرياض', type: 'property', group: 'yellow', price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150 },
+            { id: 28, name: 'شركة المياه', type: 'utility', group: 'utility', price: 150, icon: '💧' },
+            { id: 29, name: 'أبوظبي', type: 'property', group: 'yellow', price: 280, rent: [24, 120, 360, 850, 1025, 1200], houseCost: 150 },
+            { id: 30, name: 'اذهب إلى السجن', type: 'gotojail', icon: '🚔' },
+            { id: 31, name: 'العلمين الجديدة', type: 'property', group: 'green', price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200 },
+            { id: 32, name: 'الشيخ زايد', type: 'property', group: 'green', price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200 },
+            { id: 33, name: 'صندوق المجتمع', type: 'chest', icon: '📦' },
+            { id: 34, name: 'التجمع الخامس', type: 'property', group: 'green', price: 320, rent: [28, 150, 450, 1000, 1200, 1400], houseCost: 200 },
+            { id: 35, name: 'مطار دبي الدولي', type: 'station', group: 'station', price: 200, icon: '✈️' },
+            { id: 36, name: 'الحظ', type: 'chance', icon: '❓' },
+            { id: 37, name: 'دبي (داون تاون)', type: 'property', group: 'darkblue', price: 350, rent: [35, 175, 500, 1100, 1300, 1500], houseCost: 200 },
+            { id: 38, name: 'ضريبة الرفاهية', type: 'tax', amount: 100, icon: '💎' },
+            { id: 39, name: 'القاهرة (الزمالك)', type: 'property', group: 'darkblue', price: 400, rent: [50, 200, 600, 1400, 1700, 2000], houseCost: 200 }
+        ];
+
+        const CHANCE_CARDS = [
+            { text: 'تقدم إلى خانة (انطلق) واستلم 200 ج.م مكافأة!', action: 'moveTo', target: 0 },
+            { text: 'البنك يصرف لك أرباح أسهم بقيمة 150 ج.م!', action: 'money', amount: 150 },
+            { text: 'تقدم مباشرة إلى (القاهرة - الزمالك)!', action: 'moveTo', target: 39 },
+            { text: 'مخالفة سرعة وتجاوز إشارة! ادفع 50 ج.م.', action: 'money', amount: -50 },
+            { text: 'بطاقة خروج من السجن مجاناً! احتفظ بها لوقت الحاجة.', action: 'jailCard' },
+            { text: 'اذهب إلى السجن مباشرة! لا تمر بـ انطلق ولا تستلم 200 ج.م.', action: 'jail' },
+            { text: 'فزت بجائزة أفضل مستثمر عقاري! استلم 100 ج.م.', action: 'money', amount: 100 },
+            { text: 'تقدم إلى (مطار القاهرة الدولي)، وإذا مررت بـ انطلق استلم 200 ج.م.', action: 'moveTo', target: 5 }
+        ];
+
+        const CHEST_CARDS = [
+            { text: 'خطأ بنكي لصالحك! استلم 200 ج.م من البنك.', action: 'money', amount: 200 },
+            { text: 'مصاريف علاج وفحوصات طبية: ادفع 50 ج.م.', action: 'money', amount: -50 },
+            { text: 'استرداد ضريبي سنوي! استلم 100 ج.م.', action: 'money', amount: 100 },
+            { text: 'فزت بالمركز الأول في مسابقة التجارة! استلم 120 ج.م.', action: 'money', amount: 120 },
+            { text: 'رسوم تجديد رخصة الشركات: ادفع 100 ج.م.', action: 'money', amount: -100 },
+            { text: 'بطاقة عفو وخروج من السجن مجاناً!', action: 'jailCard' },
+            { text: 'ميراث عائلي غير متوقع! استلم 150 ج.م.', action: 'money', amount: 150 }
+        ];
+
+        const TOKENS = [
+            { icon: '🚗', name: 'السيارة الذهبية', color: '#ef4444' },
+            { icon: '👑', name: 'التاج الملكي', color: '#f59e0b' },
+            { icon: '🚢', name: 'السفينة', color: '#0ea5e9' },
+            { icon: '✈️', name: 'الطائرة', color: '#10b981' },
+            { icon: '🐎', name: 'الحصان', color: '#a855f7' },
+            { icon: '🏰', name: 'القصر', color: '#ec4899' }
+        ];
+
+        // ==========================================
+        // 3. GAME STATE & ONLINE SYNC HELPERS
+        // ==========================================
+        let setupCount = 4;
+        let players = [];
+        let currentPlayerIdx = 0;
+        let hasRolledThisTurn = false;
+        let lastDiceTotal = 0;
+        let lastDicePair = [1, 1];
+        let doublesCount = 0;
+        let isAnimating = false;
+        let logsHistory = [];
+        let chatHistory = [];
+        let propState = {};
+
+        // Tabs & Online Setup Event Listeners
+        document.getElementById('tab-online').addEventListener('click', () => {
+            document.getElementById('tab-online').className = 'py-2 rounded-xl bg-amber-600 text-white font-black text-xs sm:text-sm transition-all';
+            document.getElementById('tab-local').className = 'py-2 rounded-xl text-amber-200/80 hover:text-white font-bold text-xs sm:text-sm transition-all';
+            document.getElementById('online-setup-box').classList.remove('hidden');
+            document.getElementById('local-setup-box').classList.add('hidden');
+        });
+
+        document.getElementById('tab-local').addEventListener('click', () => {
+            document.getElementById('tab-local').className = 'py-2 rounded-xl bg-amber-600 text-white font-black text-xs sm:text-sm transition-all';
+            document.getElementById('tab-online').className = 'py-2 rounded-xl text-amber-200/80 hover:text-white font-bold text-xs sm:text-sm transition-all';
+            document.getElementById('local-setup-box').classList.remove('hidden');
+            document.getElementById('online-setup-box').classList.add('hidden');
+        });
+
+        function showOnlineStatus(msg) {
+            const el = document.getElementById('online-status-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        // Create Online Room (Up to 6 Players)
+        document.getElementById('btn-create-online-room').addEventListener('click', async () => {
+            if (!db) {
+                showOnlineStatus('تعذر الاتصال بخادم الغرف حالياً، يمكنك اللعب الفوري حتى 6 لاعبين.');
+                return;
+            }
+            const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+            await joinOrCreateRoom(code, true, true);
+        });
+
+        // Quick Join Public Room
+        document.getElementById('btn-join-public-room').addEventListener('click', async () => {
+            if (!db) {
+                showOnlineStatus('تعذر الاتصال بخادم الغرف حالياً، يمكنك اللعب الفوري حتى 6 لاعبين.');
+                return;
+            }
+            showOnlineStatus('جاري البحث عن غرفة عامة متاحة...');
+            try {
+                const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bank_rooms');
+                const snap = await getDocs(roomsCol);
+                let foundCode = null;
+                snap.forEach(d => {
+                    const data = d.data();
+                    const seats = Object.values(data.lobbyPlayers || {});
+                    if (data.status === 'lobby' && data.isPublic && seats.length < 6) {
+                        foundCode = data.code;
+                    }
+                });
+                if (foundCode) {
+                    await joinOrCreateRoom(foundCode, false, true);
+                } else {
+                    const newCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    await joinOrCreateRoom(newCode, true, true);
+                }
+            } catch (err) {
+                showOnlineStatus('حدث خطأ أثناء البحث عن غرفة.');
+            }
+        });
+
+        // Join Room by Code
+        document.getElementById('btn-join-code-room').addEventListener('click', async () => {
+            const code = document.getElementById('online-room-code-input').value.trim().toUpperCase();
+            if (code.length < 4) {
+                showOnlineStatus('يرجى إدخال كود غرفة صحيح.');
+                return;
+            }
+            if (!db) {
+                showOnlineStatus('تعذر الاتصال بخادم الغرف حالياً.');
+                return;
+            }
+            await joinOrCreateRoom(code, false, false);
+        });
+
+        async function joinOrCreateRoom(code, createNew, isPublic) {
+            const pName = document.getElementById('online-player-name').value.trim() || 'لاعب عربي';
+            const tokenIdx = parseInt(document.getElementById('online-token-select').value, 10);
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'bank_rooms', code);
+
+            try {
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    if (!createNew) {
+                        showOnlineStatus('لم يتم العثور على غرفة بهذا الكود!');
+                        return;
+                    }
+                    await setDoc(roomRef, {
+                        code,
+                        hostUid: myUid,
+                        isPublic: !!isPublic,
+                        status: 'lobby',
+                        version: 1,
+                        lobbyPlayers: {
+                            [myUid]: { uid: myUid, name: pName, tokenIdx, joinedAt: Date.now() }
+                        },
+                        chat: []
+                    });
+                    isRoomHost = true;
+                } else {
+                    const data = snap.data();
+                    const existing = Object.values(data.lobbyPlayers || {});
+                    if (data.status !== 'lobby') {
+                        showOnlineStatus('هذه المباراة قد بدأت بالفعل!');
+                        return;
+                    }
+                    if (existing.length >= 6 && !data.lobbyPlayers[myUid]) {
+                        showOnlineStatus('الغرفة ممتلئة (6 / 6 لاعبين)!');
+                        return;
+                    }
+                    const usedTokens = new Set(existing.map(p => p.tokenIdx));
+                    let finalToken = tokenIdx;
+                    if (usedTokens.has(finalToken)) {
+                        for (let t = 0; t < 6; t++) {
+                            if (!usedTokens.has(t)) { finalToken = t; break; }
+                        }
+                    }
+                    await updateDoc(roomRef, {
+                        [`lobbyPlayers.${myUid}`]: { uid: myUid, name: pName, tokenIdx: finalToken, joinedAt: Date.now() }
+                    });
+                    isRoomHost = (data.hostUid === myUid);
+                }
+
+                isOnlineMode = true;
+                currentRoomCode = code;
+                lastSyncedVersion = 0;
+                openOnlineLobby(roomRef);
+            } catch (err) {
+                console.error(err);
+                showOnlineStatus('تعذر الانضمام إلى الغرفة.');
+            }
+        }
+
+        function openOnlineLobby(roomRef) {
+            document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('lobby-modal').classList.remove('hidden');
+            document.getElementById('lobby-code-display').textContent = currentRoomCode;
+
+            if (roomUnsubscribe) roomUnsubscribe();
+            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                isRoomHost = (data.hostUid === myUid);
+
+                document.getElementById('btn-host-start-online').style.display = isRoomHost ? 'inline-block' : 'none';
+                document.getElementById('waiting-host-note').style.display = isRoomHost ? 'none' : 'block';
+
+                const seats = Object.values(data.lobbyPlayers || {}).sort((a, b) => a.joinedAt - b.joinedAt);
+                const grid = document.getElementById('lobby-seats-grid');
+                grid.innerHTML = '';
+
+                for (let i = 0; i < 6; i++) {
+                    const seat = seats[i];
+                    const div = document.createElement('div');
+                    if (seat) {
+                        const tok = TOKENS[seat.tokenIdx % TOKENS.length];
+                        div.className = 'bg-slate-900/95 border-2 border-amber-400/50 rounded-2xl p-3 flex items-center gap-2.5';
+                        div.innerHTML = `
+                            <span class="w-9 h-9 rounded-full flex items-center justify-center text-lg border border-white shrink-0" style="background:${tok.color}">${tok.icon}</span>
+                            <div class="overflow-hidden">
+                                <div class="font-black text-xs text-white truncate">${seat.name} ${seat.uid === myUid ? '(أنت)' : ''}</div>
+                                <div class="text-[10px] text-amber-300">${seat.uid === data.hostUid ? '👑 مؤسس الغرفة' : 'مستعد للعب ✓'}</div>
+                            </div>
+                        `;
+                    } else {
+                        div.className = 'bg-slate-950/50 border border-dashed border-amber-500/25 rounded-2xl p-3 flex items-center justify-center text-xs text-slate-400';
+                        div.textContent = `مقعد ${i + 1} متاح...`;
+                    }
+                    grid.appendChild(div);
+                }
+
+                if (data.status === 'playing' && data.gameState) {
+                    document.getElementById('lobby-modal').classList.add('hidden');
+                    applySyncedRemoteState(data.gameState, data.chat || []);
+                }
+            }, (err) => console.warn(err));
+        }
+
+        document.getElementById('btn-copy-room-code').addEventListener('click', () => {
+            const temp = document.createElement('input');
+            temp.value = currentRoomCode;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+            document.getElementById('btn-copy-room-code').textContent = 'تم النسخ ✓';
+            setTimeout(() => { document.getElementById('btn-copy-room-code').textContent = 'نسخ الكود 📋'; }, 2000);
+        });
+
+        document.getElementById('btn-leave-online-lobby').addEventListener('click', () => {
+            if (roomUnsubscribe) roomUnsubscribe();
+            isOnlineMode = false;
+            currentRoomCode = null;
+            document.getElementById('lobby-modal').classList.add('hidden');
+            document.getElementById('setup-modal').classList.remove('hidden');
+        });
+
+        // Host Starts Online Game (Up to 6 Players)
+        document.getElementById('btn-host-start-online').addEventListener('click', async () => {
+            if (!isOnlineMode || !currentRoomCode || !db) return;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'bank_rooms', currentRoomCode);
+            const snap = await getDoc(roomRef);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            const humanSeats = Object.values(data.lobbyPlayers || {}).sort((a, b) => a.joinedAt - b.joinedAt);
+            const fillWithBots = document.getElementById('chk-fill-bots').checked;
+
+            if (humanSeats.length < 2 && !fillWithBots) {
+                showOnlineStatus('يجب وجود لاعبين على الأقل أو تفعيل إكمال المقاعد بالبوتات!');
+                return;
+            }
+
+            sfx.init();
+            players = [];
+            propState = {};
+            BOARD_TILES.forEach(t => {
+                if (['property', 'station', 'utility'].includes(t.type)) {
+                    propState[t.id] = { owner: null, houses: 0, mortgaged: false };
+                }
+            });
+
+            const usedTokens = new Set();
+            humanSeats.forEach((seat, idx) => {
+                usedTokens.add(seat.tokenIdx);
+                const tok = TOKENS[seat.tokenIdx % TOKENS.length];
+                players.push({
+                    id: idx,
+                    uid: seat.uid,
+                    name: seat.name,
+                    isAI: false,
+                    token: tok.icon,
+                    color: tok.color,
+                    money: 1500,
+                    pos: 0,
+                    inJail: false,
+                    jailTurns: 0,
+                    jailCards: 0,
+                    bankrupt: false
+                });
+            });
+
+            if (fillWithBots) {
+                const botNames = ['طارق (AI)', 'نور (AI)', 'كريم (AI)', 'مريم (AI)', 'زياد (AI)'];
+                let bIdx = 0;
+                while (players.length < 6) {
+                    let tIdx = 0;
+                    for (let t = 0; t < 6; t++) {
+                        if (!usedTokens.has(t)) { tIdx = t; break; }
+                    }
+                    usedTokens.add(tIdx);
+                    const tok = TOKENS[tIdx];
+                    players.push({
+                        id: players.length,
+                        uid: 'bot-' + players.length,
+                        name: botNames[bIdx % botNames.length],
+                        isAI: true,
+                        token: tok.icon,
+                        color: tok.color,
+                        money: 1500,
+                        pos: 0,
+                        inJail: false,
+                        jailTurns: 0,
+                        jailCards: 0,
+                        bankrupt: false
+                    });
+                    bIdx++;
+                }
+            }
+
+            currentPlayerIdx = 0;
+            hasRolledThisTurn = false;
+            lastDiceTotal = 0;
+            lastDicePair = [1, 1];
+            doublesCount = 0;
+            logsHistory = ['🎉 بدأت مباراة الأونلاين! كل مستثمر يبدأ برصيد 1500 ج.م.'];
+            lastSyncedVersion = 1;
+
+            await updateDoc(roomRef, {
+                status: 'playing',
+                gameState: {
+                    version: 1,
+                    players,
+                    propState,
+                    currentPlayerIdx,
+                    hasRolledThisTurn,
+                    lastDiceTotal,
+                    lastDicePair,
+                    doublesCount,
+                    logsHistory,
+                    bannerText: `دور ${players[0].name}`
+                }
+            });
+        });
+
+        async function pushOnlineGameState(bannerText = null) {
+            if (!isOnlineMode || !currentRoomCode || !db) return;
+            lastSyncedVersion++;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'bank_rooms', currentRoomCode);
+            try {
+                await updateDoc(roomRef, {
+                    gameState: {
+                        version: lastSyncedVersion,
+                        players,
+                        propState,
+                        currentPlayerIdx,
+                        hasRolledThisTurn,
+                        lastDiceTotal,
+                        lastDicePair,
+                        doublesCount,
+                        logsHistory: logsHistory.slice(0, 35),
+                        bannerText: bannerText || document.getElementById('center-banner').textContent
+                    }
+                });
+            } catch (err) {
+                console.warn("Sync error:", err);
+            }
+        }
+
+        function applySyncedRemoteState(gs, chatArr) {
+            renderChatMessages(chatArr);
+
+            if (!gs || (gs.version <= lastSyncedVersion && players.length > 0)) return;
+            const isFirstLoad = (players.length === 0);
+            lastSyncedVersion = gs.version;
+
+            players = gs.players || [];
+            propState = gs.propState || {};
+            currentPlayerIdx = gs.currentPlayerIdx || 0;
+            hasRolledThisTurn = !!gs.hasRolledThisTurn;
+            lastDiceTotal = gs.lastDiceTotal || 0;
+            lastDicePair = gs.lastDicePair || [1, 1];
+            doublesCount = gs.doublesCount || 0;
+            logsHistory = gs.logsHistory || [];
+
+            if (isFirstLoad) {
+                buildBoardDOM();
+                createTokensDOM();
+                document.getElementById('online-room-bar').classList.remove('hidden');
+                document.getElementById('hud-room-id').textContent = currentRoomCode;
+                const me = players.find(p => p.uid === myUid);
+                if (me) {
+                    document.getElementById('hud-my-identity').textContent = `${me.token} ${me.name}`;
+                }
+            }
+
+            const d1El = document.getElementById('die-1');
+            const d2El = document.getElementById('die-2');
+            if (d1El && d2El && lastDicePair) {
+                d1El.style.transform = DICE_ROTATIONS[lastDicePair[0]] || DICE_ROTATIONS[1];
+                d2El.style.transform = DICE_ROTATIONS[lastDicePair[1]] || DICE_ROTATIONS[1];
+            }
+
+            const logEl = document.getElementById('game-log');
+            logEl.innerHTML = '';
+            logsHistory.forEach(msg => {
+                const line = document.createElement('div');
+                line.className = 'border-b border-white/5 pb-1 leading-snug';
+                line.textContent = msg;
+                logEl.appendChild(line);
+            });
+
+            if (gs.bannerText) setBanner(gs.bannerText);
+            positionAllTokens();
+            updateAllUI();
+
+            const activePlayers = players.filter(p => !p.bankrupt);
+            if (activePlayers.length === 1 && players.length > 1) {
+                declareWinner(activePlayers[0]);
+            }
+
+            if (isRoomHost && players[currentPlayerIdx] && players[currentPlayerIdx].isAI && !isAnimating) {
+                checkAITurn();
+            }
+        }
+
+        // Chat System inside Room
+        document.getElementById('log-tab-events').addEventListener('click', () => {
+            document.getElementById('log-tab-events').className = 'text-xs font-black text-amber-300 border-b-2 border-amber-400 pb-0.5';
+            document.getElementById('log-tab-chat').className = 'text-xs font-bold text-slate-400 hover:text-amber-200 pb-0.5';
+            document.getElementById('game-log').classList.remove('hidden');
+            document.getElementById('chat-box-container').classList.add('hidden');
+        });
+
+        document.getElementById('log-tab-chat').addEventListener('click', () => {
+            document.getElementById('log-tab-chat').className = 'text-xs font-black text-amber-300 border-b-2 border-amber-400 pb-0.5';
+            document.getElementById('log-tab-events').className = 'text-xs font-bold text-slate-400 hover:text-amber-200 pb-0.5';
+            document.getElementById('game-log').classList.add('hidden');
+            document.getElementById('chat-box-container').classList.remove('hidden');
+        });
+
+        document.getElementById('chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const me = players.find(p => p.uid === myUid) || { name: 'لاعب', token: '💬' };
+            const msgObj = { sender: `${me.token} ${me.name}`, text, time: Date.now() };
+
+            if (isOnlineMode && currentRoomCode && db) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'bank_rooms', currentRoomCode);
+                const snap = await getDoc(roomRef);
+                if (snap.exists()) {
+                    const prevChat = snap.data().chat || [];
+                    await updateDoc(roomRef, {
+                        chat: [...prevChat.slice(-25), msgObj]
+                    });
+                }
+            } else {
+                chatHistory.push(msgObj);
+                renderChatMessages(chatHistory);
+            }
+        });
+
+        function renderChatMessages(list) {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = '';
+            (list || []).forEach(m => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-900/80 rounded-lg px-2 py-1';
+                row.innerHTML = `<span class="font-black text-amber-300">${m.sender}:</span> <span class="text-white">${m.text}</span>`;
+                box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ==========================================
+        // 4. LOCAL SETUP SCREEN LOGIC (2 TO 6 PLAYERS)
+        // ==========================================
+        function renderSetupPlayers() {
+            const list = document.getElementById('players-setup-list');
+            list.innerHTML = '';
+            const defaultNames = ['أحمد', 'سارة (AI)', 'عمر (AI)', 'ليلى (AI)', 'طارق (AI)', 'نور (AI)'];
+
+            for (let i = 0; i < setupCount; i++) {
+                const isAI = i > 0;
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/85 border border-amber-500/30 rounded-2xl p-2.5 flex flex-col gap-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-amber-300">اللاعب ${i + 1}</span>
+                        <select data-idx="${i}" class="player-type-select bg-slate-800 border border-slate-600 rounded-lg px-1.5 py-0.5 text-[10px] text-white font-bold">
+                            <option value="human" ${!isAI ? 'selected' : ''}>لاعب حقيقي 👤</option>
+                            <option value="ai" ${isAI ? 'selected' : ''}>ذكاء اصطناعي 🤖</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select data-idx="${i}" class="player-token-select bg-slate-800 border border-amber-400/40 rounded-xl px-1.5 py-1 text-base">
+                            ${TOKENS.map((t, tIdx) => `<option value="${tIdx}" ${tIdx === i ? 'selected' : ''}>${t.icon}</option>`).join('')}
+                        </select>
+                        <input type="text" data-idx="${i}" value="${defaultNames[i]}" maxlength="14"
+                            class="player-name-input w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-2.5 py-1 text-xs font-bold text-white outline-none">
+                    </div>
+                `;
+                list.appendChild(card);
+            }
+        }
+
+        document.querySelectorAll('.count-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.count-btn').forEach(b => {
+                    b.className = 'count-btn py-2 rounded-xl bg-slate-900/80 text-slate-300 font-bold border border-amber-500/30 text-xs';
+                });
+                btn.className = 'count-btn py-2 rounded-xl bg-amber-600 text-white font-black border-2 border-amber-300 text-xs';
+                setupCount = parseInt(btn.dataset.count, 10);
+                renderSetupPlayers();
+            });
+        });
+
+        renderSetupPlayers();
+
+        // ==========================================
+        // 5. BUILD 40-TILE BOARD IN DOM
+        // ==========================================
+        function getGridCoords(tileId) {
+            if (tileId >= 0 && tileId <= 10) {
+                return { row: 11, col: 11 - tileId, side: 'bottom' };
+            } else if (tileId >= 11 && tileId <= 19) {
+                return { row: 11 - (tileId - 10), col: 1, side: 'left' };
+            } else if (tileId >= 20 && tileId <= 30) {
+                return { row: 1, col: 1 + (tileId - 20), side: 'top' };
+            } else {
+                return { row: 1 + (tileId - 30), col: 11, side: 'right' };
+            }
+        }
+
+        function buildBoardDOM() {
+            const board = document.getElementById('monopoly-board');
+            board.querySelectorAll('.tile').forEach(el => el.remove());
+
+            BOARD_TILES.forEach(tile => {
+                const { row, col, side } = getGridCoords(tile.id);
+                const isCorner = [0, 10, 20, 30].includes(tile.id);
+
+                const el = document.createElement('div');
+                el.id = `tile-${tile.id}`;
+                el.className = `tile ${isCorner ? 'corner-tile' : `tile-${side}`}`;
+                el.style.gridRow = row;
+                el.style.gridColumn = col;
+
+                if (isCorner) {
+                    el.innerHTML = `
+                        <div class="text-xl sm:text-2xl">${tile.icon || '🏁'}</div>
+                        <div class="tile-name font-black text-slate-900">${tile.name}</div>
+                        ${tile.sub ? `<div class="text-[8px] font-bold text-emerald-700">${tile.sub}</div>` : ''}
+                    `;
+                } else if (tile.type === 'property') {
+                    const colorHex = GROUP_COLORS[tile.group];
+                    el.innerHTML = `
+                        <div class="color-bar" style="background:${colorHex}">
+                            <div class="buildings-row" id="buildings-${tile.id}"></div>
+                        </div>
+                        <div class="tile-name">${tile.name}</div>
+                        <div class="tile-price">${tile.price} ج.م</div>
+                        <div id="owner-dot-${tile.id}" class="owner-strip hidden" style="top:3px; left:3px;"></div>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <div class="tile-name mt-1">${tile.name}</div>
+                        <div class="text-base sm:text-xl my-auto">${tile.icon || ''}</div>
+                        <div class="tile-price">${tile.price ? tile.price + ' ج.م' : (tile.amount ? tile.amount + ' ج.م' : '')}</div>
+                        <div id="owner-dot-${tile.id}" class="owner-strip hidden" style="top:3px; left:3px;"></div>
+                    `;
+                }
+
+                el.addEventListener('click', () => showDeedModal(tile));
+                board.appendChild(el);
+            });
+        }
+
+        // Pre-render board behind setup modal so preview looks great immediately
+        buildBoardDOM();
+
+        // ==========================================
+        // 6. START GAME INITIALIZATION
+        // ==========================================
+        document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+        document.getElementById('btn-restart-winner').addEventListener('click', () => {
+            document.getElementById('winner-modal').classList.add('hidden');
+            document.getElementById('setup-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-new-match-small').addEventListener('click', () => {
+            if (roomUnsubscribe) roomUnsubscribe();
+            isOnlineMode = false;
+            currentRoomCode = null;
+            document.getElementById('online-room-bar').classList.add('hidden');
+            document.getElementById('setup-modal').classList.remove('hidden');
+        });
+
+        function startNewGame() {
+            sfx.init();
+            isOnlineMode = false;
+            currentRoomCode = null;
+            document.getElementById('online-room-bar').classList.add('hidden');
+            players = [];
+            propState = {};
+            BOARD_TILES.forEach(t => {
+                if (['property', 'station', 'utility'].includes(t.type)) {
+                    propState[t.id] = { owner: null, houses: 0, mortgaged: false };
+                }
+            });
+
+            const nameInputs = document.querySelectorAll('.player-name-input');
+            const typeSelects = document.querySelectorAll('.player-type-select');
+            const tokenSelects = document.querySelectorAll('.player-token-select');
+
+            for (let i = 0; i < setupCount; i++) {
+                const tokIdx = parseInt(tokenSelects[i].value, 10);
+                const tok = TOKENS[tokIdx];
+                players.push({
+                    id: i,
+                    uid: typeSelects[i].value === 'ai' ? `bot-${i}` : myUid,
+                    name: nameInputs[i].value.trim() || `لاعب ${i + 1}`,
+                    isAI: typeSelects[i].value === 'ai',
+                    token: tok.icon,
+                    color: tok.color,
+                    money: 1500,
+                    pos: 0,
+                    inJail: false,
+                    jailTurns: 0,
+                    jailCards: 0,
+                    bankrupt: false
+                });
+            }
+
+            currentPlayerIdx = 0;
+            hasRolledThisTurn = false;
+            doublesCount = 0;
+            isAnimating = false;
+            logsHistory = [];
+
+            buildBoardDOM();
+            createTokensDOM();
+
+            document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('game-log').innerHTML = '';
+            logEvent('🎉 بدأت اللعبة! كل لاعب يبدأ برصيد 1500 ج.م.');
+            setBanner(`دور ${players[0].name}`);
+
+            updateAllUI();
+            checkAITurn();
+        }
+
+        function createTokensDOM() {
+            const layer = document.getElementById('tokens-layer');
+            layer.innerHTML = '';
+            players.forEach(p => {
+                const tok = document.createElement('div');
+                tok.id = `token-${p.id}`;
+                tok.className = 'player-token';
+                tok.style.background = p.color;
+                tok.textContent = p.token;
+                layer.appendChild(tok);
+            });
+            positionAllTokens();
+        }
+
+        function positionAllTokens() {
+            const board = document.getElementById('monopoly-board');
+            const boardRect = board.getBoundingClientRect();
+            if (boardRect.width === 0) return;
+
+            const offsets = [
+                [-8, -8], [8, -8], [-8, 8], [8, 8], [0, -10], [0, 10]
+            ];
+
+            players.forEach((p, idx) => {
+                const tokEl = document.getElementById(`token-${p.id}`);
+                if (!tokEl) return;
+                if (p.bankrupt) {
+                    tokEl.style.display = 'none';
+                    return;
+                }
+                tokEl.style.display = 'flex';
+                const tileEl = document.getElementById(`tile-${p.pos}`);
+                if (!tileEl) return;
+
+                const tRect = tileEl.getBoundingClientRect();
+                const [offsetX, offsetY] = offsets[idx % offsets.length];
+
+                const left = (tRect.left - boardRect.left) + tRect.width / 2 - 13 + offsetX;
+                const top = (tRect.top - boardRect.top) + tRect.height / 2 - 13 + offsetY;
+                tokEl.style.left = `${left}px`;
+                tokEl.style.top = `${top}px`;
+            });
+        }
+        window.addEventListener('resize', positionAllTokens);
+
+        function canControlCurrentPlayer() {
+            const p = players[currentPlayerIdx];
+            if (!p || p.bankrupt || p.isAI) return false;
+            if (!isOnlineMode) return true;
+            return p.uid === myUid;
+        }
+
+        // ==========================================
+        // 7. DICE ROLLING & MOVEMENT ENGINE
+        // ==========================================
+        const DICE_ROTATIONS = {
+            1: 'rotateX(0deg) rotateY(0deg)',
+            2: 'rotateX(0deg) rotateY(-90deg)',
+            3: 'rotateX(-90deg) rotateY(0deg)',
+            4: 'rotateX(90deg) rotateY(0deg)',
+            5: 'rotateX(0deg) rotateY(90deg)',
+            6: 'rotateX(0deg) rotateY(180deg)'
+        };
+
+        document.getElementById('btn-roll').addEventListener('click', () => {
+            if (!isAnimating && !hasRolledThisTurn && canControlCurrentPlayer()) {
+                rollDiceAction();
+            }
+        });
+
+        async function rollDiceAction() {
+            const player = players[currentPlayerIdx];
+            if (isAnimating || hasRolledThisTurn || player.bankrupt) return;
+
+            isAnimating = true;
+            updateButtons();
+            sfx.playDice();
+
+            const d1El = document.getElementById('die-1');
+            const d2El = document.getElementById('die-2');
+            d1El.classList.add('rolling');
+            d2El.classList.add('rolling');
+
+            await sleep(550);
+
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            lastDicePair = [d1, d2];
+            lastDiceTotal = d1 + d2;
+            const isDouble = (d1 === d2);
+
+            d1El.classList.remove('rolling');
+            d2El.classList.remove('rolling');
+            d1El.style.transform = DICE_ROTATIONS[d1];
+            d2El.style.transform = DICE_ROTATIONS[d2];
+
+            logEvent(`🎲 ${player.name} رمى النرد: (${d1} + ${d2} = ${lastDiceTotal})${isDouble ? ' 🔥 دبل!' : ''}`);
+            setBanner(`${player.name} حصل على ${lastDiceTotal}${isDouble ? ' (دبل!)' : ''}`);
+
+            if (player.inJail) {
+                if (isDouble) {
+                    player.inJail = false;
+                    player.jailTurns = 0;
+                    logEvent(`🔓 ${player.name} حصل على دبل وخرج من السجن!`);
+                } else {
+                    player.jailTurns++;
+                    if (player.jailTurns >= 3) {
+                        changeMoney(player, -50);
+                        logEvent(`💸 ${player.name} دفع كفالة 50 ج.م بعد 3 محاولات في السجن.`);
+                        player.inJail = false;
+                        player.jailTurns = 0;
+                    } else {
+                        logEvent(`⛓️ ${player.name} بقي في السجن (محاولة ${player.jailTurns}/3).`);
+                        hasRolledThisTurn = true;
+                        isAnimating = false;
+                        updateAllUI();
+                        await pushOnlineGameState();
+                        if (player.isAI) setTimeout(endTurnAction, 900);
+                        return;
+                    }
+                }
+            } else {
+                if (isDouble) {
+                    doublesCount++;
+                    if (doublesCount >= 3) {
+                        logEvent(`🚔 ${player.name} حصل على 3 دبل متتالية! إلى السجن!`);
+                        sendToJail(player);
+                        hasRolledThisTurn = true;
+                        isAnimating = false;
+                        updateAllUI();
+                        await pushOnlineGameState();
+                        if (player.isAI) setTimeout(endTurnAction, 900);
+                        return;
+                    }
+                } else {
+                    doublesCount = 0;
+                }
+            }
+
+            await movePlayerSteps(player, lastDiceTotal);
+
+            if (isDouble && !player.inJail) {
+                hasRolledThisTurn = false;
+                logEvent(`✨ ${player.name} يحصل على رمية إضافية بسبب الدبل!`);
+            } else {
+                hasRolledThisTurn = true;
+            }
+
+            isAnimating = false;
+            updateAllUI();
+            await pushOnlineGameState();
+
+            if (player.isAI && !player.bankrupt) {
+                setTimeout(() => aiDecideAfterMove(player), 800);
+            }
+        }
+
+        async function movePlayerSteps(player, steps) {
+            const tokEl = document.getElementById(`token-${player.id}`);
+            for (let s = 0; s < steps; s++) {
+                player.pos = (player.pos + 1) % 40;
+                if (player.pos === 0) {
+                    changeMoney(player, 200);
+                    logEvent(`💵 ${player.name} مرّ بنقطة الانطلاق واستلم 200 ج.م.`);
+                }
+                sfx.playStep();
+                if (tokEl) tokEl.classList.add('hopping');
+                positionAllTokens();
+                await sleep(165);
+                if (tokEl) tokEl.classList.remove('hopping');
+            }
+            await handleTileLanding(player);
+        }
+
+        async function movePlayerDirectTo(player, targetTileId, collectGo = true) {
+            const tokEl = document.getElementById(`token-${player.id}`);
+            while (player.pos !== targetTileId) {
+                player.pos = (player.pos + 1) % 40;
+                if (player.pos === 0 && collectGo) {
+                    changeMoney(player, 200);
+                    logEvent(`💵 ${player.name} مرّ بنقطة الانطلاق واستلم 200 ج.م.`);
+                }
+                sfx.playStep();
+                if (tokEl) tokEl.classList.add('hopping');
+                positionAllTokens();
+                await sleep(110);
+                if (tokEl) tokEl.classList.remove('hopping');
+            }
+            await handleTileLanding(player);
+        }
+
+        function sendToJail(player) {
+            player.pos = 10;
+            player.inJail = true;
+            player.jailTurns = 0;
+            doublesCount = 0;
+            positionAllTokens();
+            sfx.playCash(false);
+        }
+
+        // ==========================================
+        // 8. TILE LANDING EFFECTS & RENT CALCULATION
+        // ==========================================
+        async function handleTileLanding(player) {
+            const tile = BOARD_TILES[player.pos];
+            setBanner(`${player.name} وصل إلى: ${tile.name}`);
+
+            if (tile.type === 'property' || tile.type === 'station' || tile.type === 'utility') {
+                const state = propState[tile.id];
+                if (state.owner === null) {
+                    logEvent(`🏷️ ${tile.name} متاح للشراء بسعر ${tile.price} ج.م.`);
+                } else if (state.owner !== player.id && !state.mortgaged) {
+                    const owner = players[state.owner];
+                    if (!owner.bankrupt) {
+                        const rent = calculateRent(tile, state, owner);
+                        logEvent(`💰 ${player.name} يدفع إيجار ${rent} ج.م إلى ${owner.name} مقابل ${tile.name}.`);
+                        changeMoney(player, -rent);
+                        changeMoney(owner, rent);
+                    }
+                }
+            } else if (tile.type === 'tax') {
+                logEvent(`💸 ${player.name} دفع ${tile.name} (${tile.amount} ج.م).`);
+                changeMoney(player, -tile.amount);
+            } else if (tile.type === 'gotojail') {
+                logEvent(`🚔 ${player.name} ذهب إلى السجن!`);
+                sendToJail(player);
+            } else if (tile.type === 'chance') {
+                await triggerCard('chance', player);
+            } else if (tile.type === 'chest') {
+                await triggerCard('chest', player);
+            } else if (tile.type === 'parking') {
+                logEvent(`🅿️ ${player.name} يستريح في الاستراحة المجانية.`);
+            }
+        }
+
+        function calculateRent(tile, state, owner) {
+            if (tile.type === 'property') {
+                const baseRent = tile.rent[state.houses];
+                if (state.houses === 0 && ownsFullColorGroup(owner.id, tile.group)) {
+                    return baseRent * 2;
+                }
+                return baseRent;
+            } else if (tile.type === 'station') {
+                const stationsOwned = BOARD_TILES.filter(t => t.type === 'station' && propState[t.id].owner === owner.id && !propState[t.id].mortgaged).length;
+                return 25 * Math.pow(2, Math.max(0, stationsOwned - 1));
+            } else if (tile.type === 'utility') {
+                const utilsOwned = BOARD_TILES.filter(t => t.type === 'utility' && propState[t.id].owner === owner.id && !propState[t.id].mortgaged).length;
+                return (utilsOwned >= 2 ? 10 : 4) * (lastDiceTotal || 7);
+            }
+            return 0;
+        }
+
+        function ownsFullColorGroup(playerId, group) {
+            const groupTiles = BOARD_TILES.filter(t => t.type === 'property' && t.group === group);
+            return groupTiles.every(t => propState[t.id].owner === playerId);
+        }
+
+        // ==========================================
+        // 9. CHANCE & COMMUNITY CHEST CARDS
+        // ==========================================
+        function triggerCard(deckType, player) {
+            return new Promise((resolve) => {
+                sfx.playCard();
+                const deck = deckType === 'chance' ? CHANCE_CARDS : CHEST_CARDS;
+                const card = deck[Math.floor(Math.random() * deck.length)];
+
+                const modal = document.getElementById('card-modal');
+                const box = document.getElementById('card-box');
+                document.getElementById('card-icon').textContent = deckType === 'chance' ? '❓' : '📦';
+                document.getElementById('card-type-title').textContent = deckType === 'chance' ? 'بطاقة الحظ' : 'صندوق المجتمع';
+                document.getElementById('card-text').textContent = card.text;
+
+                box.className = deckType === 'chance'
+                    ? 'rounded-3xl p-6 w-full max-w-sm text-center border-4 border-amber-200 shadow-2xl bg-gradient-to-br from-amber-600 to-orange-800'
+                    : 'rounded-3xl p-6 w-full max-w-sm text-center border-4 border-sky-200 shadow-2xl bg-gradient-to-br from-sky-600 to-blue-900';
+
+                modal.classList.remove('hidden');
+
+                const executeCard = async () => {
+                    modal.classList.add('hidden');
+                    logEvent(`🃏 [${deckType === 'chance' ? 'الحظ' : 'صندوق المجتمع'}]: ${card.text}`);
+                    if (card.action === 'money') {
+                        changeMoney(player, card.amount);
+                    } else if (card.action === 'moveTo') {
+                        await movePlayerDirectTo(player, card.target, true);
+                    } else if (card.action === 'jail') {
+                        sendToJail(player);
+                    } else if (card.action === 'jailCard') {
+                        player.jailCards++;
+                    }
+                    updateAllUI();
+                    resolve();
+                };
+
+                document.getElementById('btn-accept-card').onclick = executeCard;
+
+                if (player.isAI || !canControlCurrentPlayer()) {
+                    setTimeout(executeCard, 1300);
+                }
+            });
+        }
+
+        // ==========================================
+        // 10. BUYING, BUILDING, MORTGAGING & BANKRUPTCY
+        // ==========================================
+        document.getElementById('btn-buy').addEventListener('click', () => {
+            const player = players[currentPlayerIdx];
+            if (canControlCurrentPlayer()) buyCurrentProperty(player);
+        });
+
+        async function buyCurrentProperty(player) {
+            const tile = BOARD_TILES[player.pos];
+            if (!['property', 'station', 'utility'].includes(tile.type)) return;
+            const state = propState[tile.id];
+            if (state.owner !== null || player.money < tile.price) return;
+
+            changeMoney(player, -tile.price);
+            state.owner = player.id;
+            logEvent(`🏠 ${player.name} اشترى (${tile.name}) بمبلغ ${tile.price} ج.م!`);
+            updateAllUI();
+            await pushOnlineGameState();
+        }
+
+        document.getElementById('btn-pay-bail').addEventListener('click', async () => {
+            const p = players[currentPlayerIdx];
+            if (canControlCurrentPlayer() && p.inJail && p.money >= 50 && !hasRolledThisTurn) {
+                changeMoney(p, -50);
+                p.inJail = false;
+                p.jailTurns = 0;
+                logEvent(`💸 ${p.name} دفع كفالة الخروج من السجن.`);
+                updateAllUI();
+                await pushOnlineGameState();
+            }
+        });
+
+        document.getElementById('btn-use-jail-card').addEventListener('click', async () => {
+            const p = players[currentPlayerIdx];
+            if (canControlCurrentPlayer() && p.inJail && p.jailCards > 0 && !hasRolledThisTurn) {
+                p.jailCards--;
+                p.inJail = false;
+                p.jailTurns = 0;
+                logEvent(`🎫 ${p.name} استخدم بطاقة الخروج من السجن!`);
+                updateAllUI();
+                await pushOnlineGameState();
+            }
+        });
+
+        document.getElementById('btn-end-turn').addEventListener('click', () => {
+            if (!isAnimating && hasRolledThisTurn && canControlCurrentPlayer()) {
+                endTurnAction();
+            }
+        });
+
+        async function endTurnAction() {
+            const activePlayers = players.filter(p => !p.bankrupt);
+            if (activePlayers.length <= 1) {
+                declareWinner(activePlayers[0]);
+                await pushOnlineGameState();
+                return;
+            }
+
+            hasRolledThisTurn = false;
+            doublesCount = 0;
+
+            do {
+                currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+            } while (players[currentPlayerIdx].bankrupt);
+
+            const nextPlayer = players[currentPlayerIdx];
+            setBanner(`دور ${nextPlayer.name}`);
+            updateAllUI();
+            await pushOnlineGameState(`دور ${nextPlayer.name}`);
+            checkAITurn();
+        }
+
+        function changeMoney(player, delta) {
+            player.money += delta;
+            sfx.playCash(delta >= 0);
+
+            if (player.money < 0) {
+                const ownedProps = Object.entries(propState).filter(([id, st]) => st.owner === player.id && !st.mortgaged);
+                for (const [id, st] of ownedProps) {
+                    if (player.money >= 0) break;
+                    const tile = BOARD_TILES[id];
+                    if (st.houses > 0) {
+                        st.houses--;
+                        player.money += Math.floor(tile.houseCost / 2);
+                        logEvent(`🏚️ ${player.name} باع منزلاً في ${tile.name} لتغطية الديون.`);
+                    } else {
+                        st.mortgaged = true;
+                        player.money += Math.floor(tile.price / 2);
+                        logEvent(`🏦 ${player.name} رهن ${tile.name} للبنك مقابل ${Math.floor(tile.price / 2)} ج.م.`);
+                    }
+                }
+            }
+
+            if (player.money < 0 && !player.bankrupt) {
+                player.bankrupt = true;
+                player.money = 0;
+                Object.values(propState).forEach(st => {
+                    if (st.owner === player.id) {
+                        st.owner = null;
+                        st.houses = 0;
+                        st.mortgaged = false;
+                    }
+                });
+                logEvent(`💀 أعلن ${player.name} إفلاسه وخرج من المنافسة!`);
+                positionAllTokens();
+
+                const remaining = players.filter(p => !p.bankrupt);
+                if (remaining.length === 1) {
+                    declareWinner(remaining[0]);
+                }
+            }
+        }
+
+        function declareWinner(winner) {
+            if (!winner) return;
+            document.getElementById('winner-name-text').textContent = `${winner.token} ${winner.name} (الرصيد: ${winner.money} ج.م)`;
+            document.getElementById('winner-modal').classList.remove('hidden');
+            sfx.playCash(true);
+        }
+
+        // ==========================================
+        // 11. AI SMART OPPONENT LOGIC
+        // ==========================================
+        function checkAITurn() {
+            const p = players[currentPlayerIdx];
+            if (!p || !p.isAI || p.bankrupt) return;
+
+            setTimeout(() => {
+                if (p.inJail && p.jailCards > 0) {
+                    p.jailCards--;
+                    p.inJail = false;
+                } else if (p.inJail && p.money > 350) {
+                    changeMoney(p, -50);
+                    p.inJail = false;
+                }
+                rollDiceAction();
+            }, 850);
+        }
+
+        function aiDecideAfterMove(aiPlayer) {
+            const tile = BOARD_TILES[aiPlayer.pos];
+            if (['property', 'station', 'utility'].includes(tile.type)) {
+                const st = propState[tile.id];
+                if (st.owner === null && aiPlayer.money >= tile.price + 120) {
+                    buyCurrentProperty(aiPlayer);
+                }
+            }
+
+            BOARD_TILES.forEach(t => {
+                if (t.type === 'property') {
+                    const st = propState[t.id];
+                    if (st.owner === aiPlayer.id && !st.mortgaged && st.houses < 5 && ownsFullColorGroup(aiPlayer.id, t.group)) {
+                        if (aiPlayer.money >= t.houseCost + 250) {
+                            changeMoney(aiPlayer, -t.houseCost);
+                            st.houses++;
+                            logEvent(`🏗️ ${aiPlayer.name} طوّر عقار (${t.name})!`);
+                        }
+                    }
+                }
+            });
+
+            updateAllUI();
+
+            if (!hasRolledThisTurn && !aiPlayer.inJail) {
+                setTimeout(rollDiceAction, 900);
+            } else {
+                setTimeout(endTurnAction, 900);
+            }
+        }
+
+        // ==========================================
+        // 12. MODALS: TITLE DEED, MANAGE & TRADE
+        // ==========================================
+        function showDeedModal(tile) {
+            if (!['property', 'station', 'utility'].includes(tile.type)) return;
+            const st = propState[tile.id] || { owner: null, houses: 0, mortgaged: false };
+            const ownerName = (st.owner !== null && players[st.owner]) ? players[st.owner].name : 'متاح للشراء (البنك)';
+
+            const header = document.getElementById('deed-header');
+            header.style.background = GROUP_COLORS[tile.group] || '#1e293b';
+            document.getElementById('deed-title').textContent = tile.name;
+
+            const body = document.getElementById('deed-body');
+            if (tile.type === 'property') {
+                body.innerHTML = `
+                    <div class="flex justify-between font-bold border-b pb-1"><span>المالك الحالي:</span><span>${ownerName}</span></div>
+                    <div class="flex justify-between font-bold"><span>سعر الشراء:</span><span>${tile.price} ج.م</span></div>
+                    <div class="flex justify-between"><span>الإيجار الأساسي:</span><span>${tile.rent[0]} ج.م</span></div>
+                    <div class="flex justify-between"><span>مع 1 بيت 🏠:</span><span>${tile.rent[1]} ج.م</span></div>
+                    <div class="flex justify-between"><span>مع 2 بيت 🏠🏠:</span><span>${tile.rent[2]} ج.م</span></div>
+                    <div class="flex justify-between"><span>مع 3 بيوت 🏠🏠🏠:</span><span>${tile.rent[3]} ج.م</span></div>
+                    <div class="flex justify-between"><span>مع 4 بيوت 🏠🏠🏠🏠:</span><span>${tile.rent[4]} ج.م</span></div>
+                    <div class="flex justify-between font-black text-red-700 border-t pt-1"><span>مع فندق 🏨:</span><span>${tile.rent[5]} ج.م</span></div>
+                    <div class="flex justify-between text-slate-600 pt-1"><span>تكلفة البناء:</span><span>${tile.houseCost} ج.م</span></div>
+                    <div class="flex justify-between text-slate-600"><span>قيمة الرهن:</span><span>${tile.price / 2} ج.م</span></div>
+                `;
+            } else if (tile.type === 'station') {
+                body.innerHTML = `
+                    <div class="flex justify-between font-bold border-b pb-1"><span>المالك الحالي:</span><span>${ownerName}</span></div>
+                    <div class="flex justify-between font-bold"><span>سعر الشراء:</span><span>200 ج.م</span></div>
+                    <div class="flex justify-between"><span>إيجار مطار واحد:</span><span>25 ج.م</span></div>
+                    <div class="flex justify-between"><span>إيجار مطارين:</span><span>50 ج.م</span></div>
+                    <div class="flex justify-between"><span>إيجار 3 مطارات:</span><span>100 ج.م</span></div>
+                    <div class="flex justify-between font-bold"><span>إيجار 4 مطارات:</span><span>200 ج.م</span></div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="flex justify-between font-bold border-b pb-1"><span>المالك الحالي:</span><span>${ownerName}</span></div>
+                    <div class="flex justify-between font-bold"><span>سعر الشراء:</span><span>150 ج.م</span></div>
+                    <p class="text-slate-700 leading-relaxed pt-1">إذا امتلكت مرفقاً واحداً، الإيجار يساوي <b>4 أضعاف</b> رقم النرد. وإذا امتلكت المرفقين معاً، الإيجار يساوي <b>10 أضعاف</b> رقم النرد.</p>
+                `;
+            }
+
+            document.getElementById('deed-modal').classList.remove('hidden');
+        }
+        document.getElementById('btn-close-deed').addEventListener('click', () => {
+            document.getElementById('deed-modal').classList.add('hidden');
+        });
+
+        // Property Management Modal (إدارة الأملاك: بناء بيوت وفنادق ورهن)
+        document.getElementById('btn-manage').addEventListener('click', openManageModal);
+        document.getElementById('btn-close-manage').addEventListener('click', () => {
+            document.getElementById('manage-modal').classList.add('hidden');
+        });
+
+        function openManageModal() {
+            if (!canControlCurrentPlayer()) return;
+            const p = players[currentPlayerIdx];
+            const list = document.getElementById('manage-list');
+            list.innerHTML = '';
+
+            const ownedIds = Object.keys(propState).filter(id => propState[id].owner === p.id);
+            if (ownedIds.length === 0) {
+                list.innerHTML = '<div class="text-center text-slate-400 py-8 font-bold">لا تمتلك أي عقارات حالياً. اشترِ مدناً لتتمكن من بنائها أو رهنها!</div>';
+            } else {
+                ownedIds.forEach(id => {
+                    const tile = BOARD_TILES[id];
+                    const st = propState[id];
+                    const canBuild = tile.type === 'property' && !st.mortgaged && st.houses < 5 && ownsFullColorGroup(p.id, tile.group) && p.money >= tile.houseCost;
+                    const mVal = Math.floor(tile.price / 2);
+                    const unmortgageCost = Math.floor(mVal * 1.1);
+
+                    const row = document.createElement('div');
+                    row.className = 'bg-slate-900/90 border border-amber-500/25 rounded-2xl p-3 flex items-center justify-between gap-2';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-10 rounded-md shrink-0" style="background:${GROUP_COLORS[tile.group]}"></span>
+                            <div>
+                                <div class="font-black text-white text-sm">${tile.name}</div>
+                                <div class="text-[11px] text-amber-200/80">
+                                    ${tile.type === 'property' ? (st.houses === 5 ? '🏨 فندق مكتمل' : `🏠 البيوت: ${st.houses} / 4`) : 'مرفق / مطار'}
+                                    ${st.mortgaged ? ' • <span class="text-rose-400 font-bold">مرهون</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${tile.type === 'property' ? `
+                                <button data-id="${id}" ${!canBuild ? 'disabled' : ''} class="btn-build-house px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-35 text-white font-bold text-[11px]">
+                                    ${st.houses === 4 ? `بناء فندق (${tile.houseCost})` : `بناء بيت (${tile.houseCost})`}
+                                </button>
+                            ` : ''}
+                            <button data-id="${id}" ${(!st.mortgaged && st.houses > 0) || (st.mortgaged && p.money < unmortgageCost) ? 'disabled' : ''} class="btn-toggle-mortgage px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-600 disabled:opacity-35 text-white font-bold text-[11px]">
+                                ${st.mortgaged ? `فك الرهن (${unmortgageCost})` : `رهن (+${mVal})`}
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+
+                list.querySelectorAll('.btn-build-house').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const tid = btn.dataset.id;
+                        const tile = BOARD_TILES[tid];
+                        const st = propState[tid];
+                        if (p.money >= tile.houseCost && st.houses < 5) {
+                            changeMoney(p, -tile.houseCost);
+                            st.houses++;
+                            logEvent(`🏗️ ${p.name} بنى ${st.houses === 5 ? 'فندقاً' : 'منزلاً'} في ${tile.name}!`);
+                            updateAllUI();
+                            openManageModal();
+                            await pushOnlineGameState();
+                        }
+                    });
+                });
+
+                list.querySelectorAll('.btn-toggle-mortgage').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const tid = btn.dataset.id;
+                        const tile = BOARD_TILES[tid];
+                        const st = propState[tid];
+                        const mVal = Math.floor(tile.price / 2);
+                        if (!st.mortgaged && st.houses === 0) {
+                            st.mortgaged = true;
+                            changeMoney(p, mVal);
+                            logEvent(`🏦 ${p.name} رهن ${tile.name} مقابل ${mVal} ج.م.`);
+                        } else if (st.mortgaged) {
+                            const cost = Math.floor(mVal * 1.1);
+                            if (p.money >= cost) {
+                                st.mortgaged = false;
+                                changeMoney(p, -cost);
+                                logEvent(`🔓 ${p.name} فك رهن ${tile.name} مقابل ${cost} ج.م.`);
+                            }
+                        }
+                        updateAllUI();
+                        openManageModal();
+                        await pushOnlineGameState();
+                    });
+                });
+            }
+
+            document.getElementById('manage-modal').classList.remove('hidden');
+        }
+
+        // Trade Modal Logic
+        document.getElementById('btn-trade').addEventListener('click', openTradeModal);
+        document.getElementById('btn-close-trade').addEventListener('click', () => {
+            document.getElementById('trade-modal').classList.add('hidden');
+        });
+
+        function openTradeModal() {
+            if (!canControlCurrentPlayer()) return;
+            const me = players[currentPlayerIdx];
+            const targetSelect = document.getElementById('trade-target-player');
+            const propSelect = document.getElementById('trade-target-prop');
+            targetSelect.innerHTML = '';
+            propSelect.innerHTML = '';
+
+            const others = players.filter(p => p.id !== me.id && !p.bankrupt);
+            others.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o.id;
+                opt.textContent = `${o.token} ${o.name} (رصيده: ${o.money} ج.م)`;
+                targetSelect.appendChild(opt);
+            });
+
+            const populateTargetProps = () => {
+                propSelect.innerHTML = '';
+                const tid = parseInt(targetSelect.value, 10);
+                const theirProps = Object.keys(propState).filter(id => propState[id].owner === tid && propState[id].houses === 0);
+                if (theirProps.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'لا يمتلك عقارات متاحة للبيع';
+                    propSelect.appendChild(opt);
+                } else {
+                    theirProps.forEach(pid => {
+                        const t = BOARD_TILES[pid];
+                        const opt = document.createElement('option');
+                        opt.value = pid;
+                        opt.textContent = `${t.name} (السعر الأصلي: ${t.price} ج.م)`;
+                        propSelect.appendChild(opt);
+                    });
+                }
+            };
+
+            targetSelect.onchange = populateTargetProps;
+            populateTargetProps();
+            document.getElementById('trade-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-submit-trade').addEventListener('click', async () => {
+            const me = players[currentPlayerIdx];
+            const targetId = parseInt(document.getElementById('trade-target-player').value, 10);
+            const propId = document.getElementById('trade-target-prop').value;
+            const offer = parseInt(document.getElementById('trade-offer-amount').value, 10);
+
+            if (!propId || isNaN(offer) || offer <= 0 || me.money < offer) return;
+            const targetPlayer = players[targetId];
+            const tile = BOARD_TILES[propId];
+
+            if (offer >= Math.floor(tile.price * 1.25)) {
+                changeMoney(me, -offer);
+                changeMoney(targetPlayer, offer);
+                propState[propId].owner = me.id;
+                logEvent(`🤝 صفقة ناجحة! اشترى ${me.name} عقار (${tile.name}) من ${targetPlayer.name} مقابل ${offer} ج.م.`);
+                document.getElementById('trade-modal').classList.add('hidden');
+                updateAllUI();
+                await pushOnlineGameState();
+            } else {
+                logEvent(`❌ رفض ${targetPlayer.name} عرض ${offer} ج.م مقابل (${tile.name}) - يجب أن يكون العرض 125% على الأقل!`);
+                document.getElementById('trade-modal').classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // 13. UI & BOARD VISUAL SYNCHRONIZATION
+        // ==========================================
+        function updateAllUI() {
+            const panel = document.getElementById('players-panel');
+            panel.innerHTML = '';
+
+            players.forEach((p, idx) => {
+                const isTurn = idx === currentPlayerIdx && !p.bankrupt;
+                const ownedTiles = Object.keys(propState).filter(id => propState[id].owner === p.id).map(id => BOARD_TILES[id]);
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-2.5 border transition-all ${
+                    p.bankrupt
+                        ? 'bg-slate-950/50 border-slate-800 opacity-50'
+                        : isTurn
+                            ? 'luxury-wood ring-2 ring-amber-300 scale-[1.01]'
+                            : 'bg-slate-900/85 border-amber-500/20'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm border border-white shadow" style="background:${p.color}">${p.token}</span>
+                            <div>
+                                <div class="font-black text-xs text-white flex items-center gap-1">
+                                    ${p.name}
+                                    ${p.inJail ? '<span class="text-[9px] bg-rose-600 px-1 rounded">مسجون</span>' : ''}
+                                    ${p.jailCards > 0 ? `<span class="text-[9px] bg-emerald-600 px-1 rounded">🎫x${p.jailCards}</span>` : ''}
+                                </div>
+                                <div class="text-[10px] text-slate-400">${p.bankrupt ? 'مفلس ❌' : BOARD_TILES[p.pos].name}</div>
+                            </div>
+                        </div>
+                        <div class="text-sm font-black text-emerald-400">${p.money} <span class="text-[10px]">ج.م</span></div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mt-1">
+                        ${ownedTiles.map(t => `<span class="w-2.5 h-2.5 rounded-sm border border-white/40" style="background:${GROUP_COLORS[t.group]}" title="${t.name}"></span>`).join('')}
+                    </div>
+                `;
+                panel.appendChild(card);
+            });
+
+            Object.entries(propState).forEach(([id, st]) => {
+                const tileEl = document.getElementById(`tile-${id}`);
+                const dotEl = document.getElementById(`owner-dot-${id}`);
+                const bRow = document.getElementById(`buildings-${id}`);
+
+                if (tileEl) {
+                    tileEl.classList.toggle('mortgaged', st.mortgaged);
+                }
+                if (dotEl) {
+                    if (st.owner !== null && players[st.owner]) {
+                        dotEl.classList.remove('hidden');
+                        dotEl.style.background = players[st.owner].color;
+                    } else {
+                        dotEl.classList.add('hidden');
+                    }
+                }
+                if (bRow) {
+                    bRow.innerHTML = '';
+                    if (st.houses === 5) {
+                        bRow.innerHTML = `<div class="hotel-icon" title="فندق"></div>`;
+                    } else {
+                        for (let h = 0; h < st.houses; h++) {
+                            bRow.innerHTML += `<div class="house-icon" title="منزل"></div>`;
+                        }
+                    }
+                }
+            });
+
+            updateButtons();
+        }
+
+        function updateButtons() {
+            const p = players[currentPlayerIdx];
+            if (!p) return;
+
+            document.getElementById('current-turn-badge').textContent = `${p.token} ${p.name}`;
+            const isMyActiveTurn = canControlCurrentPlayer() && !isAnimating;
+
+            document.getElementById('btn-roll').disabled = !(isMyActiveTurn && !hasRolledThisTurn);
+            document.getElementById('btn-end-turn').disabled = !(isMyActiveTurn && hasRolledThisTurn);
+            document.getElementById('btn-manage').disabled = !isMyActiveTurn;
+            document.getElementById('btn-trade').disabled = !isMyActiveTurn;
+
+            const tile = BOARD_TILES[p.pos];
+            const st = propState[tile.id];
+            const canBuy = isMyActiveTurn && st && st.owner === null && p.money >= tile.price;
+            const buyBtn = document.getElementById('btn-buy');
+            buyBtn.disabled = !canBuy;
+            buyBtn.textContent = canBuy ? `🏠 شراء (${tile.price} ج.م)` : '🏠 شراء العقار';
+
+            const jailBox = document.getElementById('jail-controls');
+            if (isMyActiveTurn && p.inJail && !hasRolledThisTurn) {
+                jailBox.classList.remove('hidden');
+                document.getElementById('btn-pay-bail').disabled = p.money < 50;
+                const cardBtn = document.getElementById('btn-use-jail-card');
+                if (p.jailCards > 0) cardBtn.classList.remove('hidden');
+                else cardBtn.classList.add('hidden');
+            } else {
+                jailBox.classList.add('hidden');
+            }
+        }
+
+        function logEvent(msg) {
+            logsHistory.unshift(msg);
+            const log = document.getElementById('game-log');
+            const line = document.createElement('div');
+            line.className = 'border-b border-white/5 pb-1 leading-snug';
+            line.textContent = msg;
+            log.prepend(line);
+        }
+
+        function setBanner(text) {
+            document.getElementById('center-banner').textContent = text;
+        }
+
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+    </script>
+</body>
+</html>
